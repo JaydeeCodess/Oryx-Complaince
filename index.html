@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORYX — HR Management Complaince</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<body>
+
+<!-- ═══════════════════ LOGIN PAGE ═══════════════════ -->
+<div id="login-page">
+  <div class="login-card">
+    <div class="login-logo">ORYX</div>
+    <div class="login-sub">HR Management Complaince · Sign in to continue</div>
+    <div class="form-group mb-4">
+      <label class="form-label">Email Address</label>
+      <input class="form-input" id="login-email" type="email" placeholder="admin@company.com" value="admin@company.com">
+    </div>
+    <div class="form-group" style="margin-bottom:24px">
+      <label class="form-label">Password</label>
+      <input class="form-input" id="login-pass" type="password" placeholder="••••••••" value="password">
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="doLogin()">Sign In →</button>
+    <div style="margin-top:16px;font-size:12px;color:var(--text3);text-align:center">Demo: any email + any password</div>
+  </div>
+</div>
+
+<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+<div id="sidebar">
+  <div class="sidebar-logo">
+    <h1>ORYX</h1>
+    <span>By Brandoryx</span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <button class="nav-item active" onclick="nav('dashboard',this)"> Dashboard</button>
+    <button class="nav-item" onclick="nav('calendar',this)"> Calendar</button>
+
+    <div class="nav-section-label">Workforce</div>
+    <button class="nav-item" onclick="nav('employees',this)">Employees</button>
+    <button class="nav-item" onclick="nav('departments',this)"> Departments</button>
+    <button class="nav-item" onclick="nav('branches',this)"> Branches</button>
+
+    <div class="nav-section-label">Operations</div>
+    <button class="nav-item" onclick="nav('attendance',this)"> Attendance</button>
+    <button class="nav-item" onclick="nav('leaves',this)"> Leave Requests <span class="nav-badge" id="pending-badge">3</span></button>
+    <button class="nav-item" onclick="nav('payroll',this)"> Payroll</button>
+
+    <button class="nav-item" onclick="nav('visas',this)"> Visa Tracker <span class="nav-badge" id="visa-nav-badge" style="background:var(--red)">0</span></button>
+
+    <div class="nav-section-label">Account</div>
+    <button class="nav-item" onclick="nav('settings',this)"> Settings</button>
+    <button class="nav-item" onclick="doLogout()"> Sign Out</button>
+  </nav>
+  <div class="sidebar-user">
+    <div class="user-avatar">AD</div>
+    <div class="user-info">
+      <div class="name">Admin User</div>
+      <div class="role">Administrator</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<div id="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-breadcrumb" id="topbar-bc">HRS / Dashboard</div>
+    </div>
+    <div class="topbar-spacer"></div>
+    <input class="topbar-search" placeholder="🔍 Search employees, departments…" id="global-search" oninput="globalSearch(this.value)">
+    <div style="position:relative">
+      <button class="notif-btn" onclick="toggleNotifPanel()" id="notif-btn">🔔<span class="notif-dot" id="notif-dot"></span></button>
+      <div class="notif-panel" id="notif-panel">
+        <div class="notif-panel-header">
+          <span>Notifications</span>
+          <button style="background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif" onclick="markAllRead()">Mark all read</button>
+        </div>
+        <div id="notif-list"></div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-sm" id="topbar-action" onclick="topbarAction()">＋ New Employee</button>
+  </div>
+
+  <div class="content">
+
+    <!-- ─── DASHBOARD ─── -->
+    <div class="page active" id="page-dashboard">
+      <div class="stat-grid">
+        <div class="stat-card blue">
+          <div class="stat-label">Total Employees</div>
+          <div class="stat-value">142</div>
+          <div class="stat-sub">↑ 5 hired this month</div>
+          <div class="stat-icon">👥</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Present Today</div>
+          <div class="stat-value" id="present-count">118</div>
+          <div class="stat-sub" id="present-pct">83% attendance rate</div>
+          <div class="stat-icon">✅</div>
+        </div>
+        <div class="stat-card yellow">
+          <div class="stat-label">On Leave</div>
+          <div class="stat-value">12</div>
+          <div class="stat-sub">3 pending approval</div>
+          <div class="stat-icon">🏖️</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-label">Absent</div>
+          <div class="stat-value">12</div>
+          <div class="stat-sub">Unexcused today</div>
+          <div class="stat-icon">⚠️</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-label">Departments</div>
+          <div class="stat-value">8</div>
+          <div class="stat-sub">Across 3 branches</div>
+          <div class="stat-icon">🏢</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-label">Payroll (Month)</div>
+          <div class="stat-value">$284K</div>
+          <div class="stat-sub">Next run in 12 days</div>
+          <div class="stat-icon">💰</div>
+        </div>
+      </div>
+
+      <!-- VISA EXPIRY ALERTS -->
+      <div id="visa-alerts-section"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <div class="section-title">Weekly Attendance</div>
+              <div class="section-sub">Last 7 days overview</div>
+            </div>
+          </div>
+          <div class="bar-chart" id="weekly-chart"></div>
+          <div style="display:flex;gap:16px;margin-top:14px;font-size:12px;">
+            <span style="color:var(--accent3)">■ Present</span>
+            <span style="color:var(--yellow)">■ Late</span>
+            <span style="color:var(--red)">■ Absent</span>
+          </div>
+        </div>
+
+        <!-- Recent Leave Requests -->
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <div class="section-title">Leave Requests</div>
+              <div class="section-sub">Pending approval</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="nav('leaves',document.querySelector('.nav-item:nth-child(9))'))">View All</button>
+          </div>
+          <div id="dash-leaves"></div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-6">
+        <!-- Upcoming Events -->
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title">Upcoming Events</div>
+          </div>
+          <div id="dash-events"></div>
+        </div>
+        <!-- Department Breakdown -->
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title">Department Headcount</div>
+          </div>
+          <div id="dept-breakdown"></div>
+        </div>
+      </div>
+
+      <!-- Self Attendance -->
+      <div class="card mt-6">
+        <div class="section-header">
+          <div>
+            <div class="section-title">My Attendance Today</div>
+            <div class="section-sub" id="today-date"></div>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn btn-success" id="sign-in-btn" onclick="selfSignIn()">⏱ Sign In</button>
+            <button class="btn btn-danger" id="sign-out-btn" onclick="selfSignOut()" disabled>🚪 Sign Out</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:24px;flex-wrap:wrap;">
+          <div><div class="form-label">Sign In Time</div><div class="font-mono" id="signin-time" style="color:var(--green);font-size:20px">--:--</div></div>
+          <div><div class="form-label">Sign Out Time</div><div class="font-mono" id="signout-time" style="color:var(--red);font-size:20px">--:--</div></div>
+          <div><div class="form-label">Status</div><div id="my-status"><span class="badge badge-gray">Not Recorded</span></div></div>
+          <div><div class="form-label">Duration</div><div class="font-mono" id="duration-disp" style="font-size:20px;color:var(--text2)">--:--</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── EMPLOYEES ─── -->
+    <div class="page" id="page-employees">
+      <div class="tabs">
+        <button class="tab active" onclick="empTab('list',this)">All Employees</button>
+        <button class="tab" onclick="empTab('grid',this)">Card View</button>
+        <button class="tab" onclick="empTab('add',this)">Add New</button>
+      </div>
+
+      <div id="emp-list-view">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Employees</div>
+            <div class="section-sub" id="emp-count-label">142 total employees</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <select class="form-select" style="width:160px" onchange="filterEmployees(this.value,'dept')">
+              <option value="">All Departments</option>
+              <option>Engineering</option>
+              <option>Finance</option>
+              <option>HR</option>
+              <option>Operations</option>
+              <option>Marketing</option>
+              <option>Sales</option>
+              <option>Legal</option>
+              <option>Management</option>
+            </select>
+            <input class="form-input" style="width:200px" placeholder="Search employees…" oninput="filterEmployees(this.value,'search')">
+          </div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="table-wrapper">
+            <table id="emp-table">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Department</th>
+                  <th>Branch</th>
+                  <th>Phone</th>
+                  <th>Hired</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="emp-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-size:13px;color:var(--text3)">
+          <span id="emp-page-info">Showing 1–20 of 142</span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-secondary btn-sm" onclick="empPage(-1)">← Prev</button>
+            <button class="btn btn-secondary btn-sm" onclick="empPage(1)">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="emp-grid-view" style="display:none">
+        <div class="grid-auto" id="emp-cards"></div>
+      </div>
+
+      <div id="emp-add-view" style="display:none">
+        <div style="max-width:780px">
+
+          <!-- Step indicator -->
+          <div style="display:flex;align-items:center;gap:0;margin-bottom:24px">
+            <div class="add-step active" id="add-step-1" onclick="goAddStep(1)">
+              <div class="add-step-num">1</div>
+              <div class="add-step-label">Personal Info</div>
+            </div>
+            <div class="add-step-line"></div>
+            <div class="add-step" id="add-step-2" onclick="goAddStep(2)">
+              <div class="add-step-num">2</div>
+              <div class="add-step-label">Employment</div>
+            </div>
+            <div class="add-step-line"></div>
+            <div class="add-step" id="add-step-3" onclick="goAddStep(3)">
+              <div class="add-step-num">3</div>
+              <div class="add-step-label">🛂 Visa & Documents</div>
+            </div>
+          </div>
+
+          <!-- STEP 1: Personal Info -->
+          <div id="add-panel-1" class="card">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex-shrink:0">1</div>
+              <div>
+                <div class="section-title" style="font-size:17px">Personal Information</div>
+                <div style="font-size:12px;color:var(--text3)">Basic details about the employee</div>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Full Name *</label><input class="form-input" id="ne-name" placeholder="John Doe"></div>
+              <div class="form-group"><label class="form-label">Email *</label><input class="form-input" id="ne-email" type="email" placeholder="john@company.com"></div>
+              <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="ne-phone" placeholder="+1 555 0000"></div>
+              <div class="form-group"><label class="form-label">Gender</label>
+                <select class="form-select" id="ne-gender"><option>Male</option><option>Female</option><option>Prefer not to say</option></select>
+              </div>
+              <div class="form-group"><label class="form-label">Date of Birth</label><input class="form-input" id="ne-dob" type="date"></div>
+              <div class="form-group"><label class="form-label">Nationality</label><input class="form-input" id="ne-nationality" placeholder="e.g. Pakistani, Indian…"></div>
+              <div class="form-group"><label class="form-label">National ID / Iqama No.</label><input class="form-input" id="ne-nid" placeholder="ID or Iqama number"></div>
+              <div class="form-group"><label class="form-label">Emergency Contact</label><input class="form-input" id="ne-emergency" placeholder="Name · Phone"></div>
+              <div class="form-group" style="grid-column:1/-1"><label class="form-label">Home Address</label><textarea class="form-textarea" id="ne-addr" placeholder="Full address…" style="min-height:70px"></textarea></div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:20px">
+              <button class="btn btn-primary" onclick="goAddStep(2)">Next: Employment →</button>
+            </div>
+          </div>
+
+          <!-- STEP 2: Employment -->
+          <div id="add-panel-2" class="card" style="display:none">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex-shrink:0">2</div>
+              <div>
+                <div class="section-title" style="font-size:17px">Employment Details</div>
+                <div style="font-size:12px;color:var(--text3)">Job role, department and compensation</div>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label class="form-label">Position / Title</label><input class="form-input" id="ne-title" placeholder="e.g. Software Engineer"></div>
+              <div class="form-group"><label class="form-label">Hire Date *</label><input class="form-input" id="ne-hire" type="date"></div>
+              <div class="form-group"><label class="form-label">Department *</label>
+                <select class="form-select" id="ne-dept">
+                  <option>Engineering</option><option>Finance</option><option>HR</option>
+                  <option>Operations</option><option>Marketing</option><option>Sales</option>
+                  <option>Legal</option><option>Management</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="form-label">Branch *</label>
+                <select class="form-select" id="ne-branch">
+                  <option>HQ - Downtown</option><option>North Branch</option><option>East Branch</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="form-label">Employment Type</label>
+                <select class="form-select" id="ne-emptype">
+                  <option>Full-Time</option><option>Part-Time</option><option>Contract</option><option>Temporary</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="form-label">Basic Salary (Monthly)</label><input class="form-input" id="ne-salary" type="number" placeholder="5000"></div>
+              <div class="form-group"><label class="form-label">Housing Allowance</label><input class="form-input" id="ne-housing" type="number" placeholder="500"></div>
+              <div class="form-group"><label class="form-label">Transport Allowance</label><input class="form-input" id="ne-transport" type="number" placeholder="200"></div>
+              <div class="form-group"><label class="form-label">Contract Start</label><input class="form-input" id="ne-contract-start" type="date"></div>
+              <div class="form-group"><label class="form-label">Contract End</label><input class="form-input" id="ne-contract-end" type="date"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:20px">
+              <button class="btn btn-secondary" onclick="goAddStep(1)">← Back</button>
+              <button class="btn btn-primary" onclick="goAddStep(3)">Next: Visa & Documents →</button>
+            </div>
+          </div>
+
+          <!-- STEP 3: Visa & Documents -->
+          <div id="add-panel-3" class="card" style="display:none">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex-shrink:0">🛂</div>
+              <div>
+                <div class="section-title" style="font-size:17px">Visa & Immigration Documents</div>
+                <div style="font-size:12px;color:var(--text3)">Passport, visa and work permit details — leave blank if not applicable</div>
+              </div>
+            </div>
+
+            <!-- Toggle -->
+            <div style="background:var(--bg3);border-radius:var(--radius2);padding:14px 16px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between">
+              <div>
+                <div style="font-weight:600;font-size:14px">This employee requires a work visa</div>
+                <div style="font-size:12px;color:var(--text3);margin-top:2px">Enable to fill in visa and immigration details</div>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="ne-needs-visa" onchange="toggleVisaFields()">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div id="ne-visa-fields" style="display:none">
+              <!-- Passport Section -->
+              <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)">📘 Passport Details</div>
+              <div class="form-grid" style="margin-bottom:20px">
+                <div class="form-group"><label class="form-label">Passport Number *</label><input class="form-input" id="ne-passport" placeholder="e.g. AB1234567"></div>
+                <div class="form-group"><label class="form-label">Passport Issue Date</label><input type="date" class="form-input" id="ne-passport-issue"></div>
+                <div class="form-group"><label class="form-label">Passport Expiry Date *</label><input type="date" class="form-input" id="ne-passport-exp" onchange="checkPassportValidity()"></div>
+                <div class="form-group"><label class="form-label">Passport Issuing Country</label><input class="form-input" id="ne-passport-country" placeholder="e.g. Pakistan"></div>
+              </div>
+              <div id="passport-warning" style="display:none;background:rgba(240,192,96,.1);border:1px solid rgba(240,192,96,.3);border-radius:var(--radius2);padding:10px 14px;font-size:13px;color:var(--yellow);margin-bottom:16px">
+                ⚠️ Passport expires soon — make sure it's valid for at least 6 months beyond the visa period.
+              </div>
+
+              <!-- Visa Section -->
+              <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)">🛂 Visa / Work Permit</div>
+              <div class="form-grid" style="margin-bottom:20px">
+                <div class="form-group"><label class="form-label">Visa / Permit Type *</label>
+                  <select class="form-select" id="ne-visa-type">
+                    <option>Work Visa</option><option>Residence Permit</option><option>Business Visa</option>
+                    <option>Dependent Visa</option><option>Student Visa</option>
+                  </select>
+                </div>
+                <div class="form-group"><label class="form-label">Host Country *</label>
+                  <select class="form-select" id="ne-visa-country">
+                    <option>UAE</option><option>Saudi Arabia</option><option>Qatar</option>
+                    <option>Kuwait</option><option>Bahrain</option><option>Oman</option>
+                    <option>UK</option><option>USA</option><option>Canada</option><option>Germany</option><option>Other</option>
+                  </select>
+                </div>
+                <div class="form-group"><label class="form-label">Visa Number</label><input class="form-input" id="ne-visa-num" placeholder="e.g. UV-2024-0012"></div>
+                <div class="form-group"><label class="form-label">Sponsor / Employer</label><input class="form-input" id="ne-visa-sponsor" placeholder="Sponsoring company name"></div>
+                <div class="form-group"><label class="form-label">Visa Issue Date</label><input type="date" class="form-input" id="ne-visa-issue"></div>
+                <div class="form-group"><label class="form-label">Visa Expiry Date *</label><input type="date" class="form-input" id="ne-visa-expiry" onchange="liveVisaPreview()"></div>
+              </div>
+
+              <!-- Live preview -->
+              <div id="ne-visa-preview" style="display:none;background:var(--bg3);border-radius:var(--radius2);padding:14px 16px;margin-bottom:20px;font-size:13px">
+                <div style="font-weight:600;margin-bottom:6px;color:var(--text2)">Visa Status Preview</div>
+                <div id="ne-visa-preview-content"></div>
+              </div>
+
+              <!-- Additional docs -->
+              <div style="font-size:11px;font-weight:700;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border)">📋 Additional Documents</div>
+              <div class="form-grid">
+                <div class="form-group"><label class="form-label">Labour / Work Permit No.</label><input class="form-input" id="ne-labour" placeholder="Labour permit number"></div>
+                <div class="form-group"><label class="form-label">Labour Permit Expiry</label><input type="date" class="form-input" id="ne-labour-exp"></div>
+                <div class="form-group"><label class="form-label">Health Insurance No.</label><input class="form-input" id="ne-insurance" placeholder="Insurance card number"></div>
+                <div class="form-group"><label class="form-label">Insurance Expiry</label><input type="date" class="form-input" id="ne-insurance-exp"></div>
+                <div class="form-group" style="grid-column:1/-1"><label class="form-label">Notes / Special Conditions</label><textarea class="form-textarea" id="ne-visa-notes" placeholder="e.g. Awaiting passport renewal, dependent visa pending…" style="min-height:70px"></textarea></div>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:20px;border-top:1px solid var(--border)">
+              <button class="btn btn-secondary" onclick="goAddStep(2)">← Back</button>
+              <div style="display:flex;gap:10px">
+                <button class="btn btn-secondary" onclick="empTab('list',null)">Cancel</button>
+                <button class="btn btn-primary" onclick="addEmployee()" style="padding:10px 24px">✓ Save Employee</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── DEPARTMENTS ─── -->
+    <div class="page" id="page-departments">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Departments</div>
+          <div class="section-sub">Manage organizational structure</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('dept-modal')">＋ New Department</button>
+      </div>
+      <div class="grid-auto" id="dept-cards"></div>
+    </div>
+
+    <!-- ─── BRANCHES ─── -->
+    <div class="page" id="page-branches">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Branches</div>
+          <div class="section-sub">Office locations and facilities</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('branch-modal')">＋ New Branch</button>
+      </div>
+      <div class="grid-auto" id="branch-cards"></div>
+    </div>
+
+    <!-- ─── ATTENDANCE ─── -->
+    <div class="page" id="page-attendance">
+      <div class="tabs">
+        <button class="tab active" onclick="attTab('overview',this)">Overview</button>
+        <button class="tab" onclick="attTab('daily',this)">Daily Entry</button>
+        <button class="tab" onclick="attTab('report',this)">Reports</button>
+      </div>
+
+      <div id="att-overview">
+        <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);max-width:700px;margin-bottom:24px">
+          <div class="stat-card green" style="padding:16px">
+            <div class="stat-label">On Time</div>
+            <div class="stat-value" style="font-size:24px">98</div>
+          </div>
+          <div class="stat-card yellow" style="padding:16px">
+            <div class="stat-label">Late</div>
+            <div class="stat-value" style="font-size:24px">20</div>
+          </div>
+          <div class="stat-card red" style="padding:16px">
+            <div class="stat-label">Absent</div>
+            <div class="stat-value" style="font-size:24px">12</div>
+          </div>
+          <div class="stat-card purple" style="padding:16px">
+            <div class="stat-label">On Leave</div>
+            <div class="stat-value" style="font-size:24px">12</div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr><th>Date</th><th>Attended</th><th>On Time</th><th>Late</th><th>Absent</th><th>Rate</th><th>Action</th></tr>
+              </thead>
+              <tbody id="att-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="att-daily" style="display:none">
+        <div class="card" style="max-width:800px">
+          <div class="section-header">
+            <div class="section-title">Record Daily Attendance</div>
+            <input type="date" class="form-input" id="att-date" style="width:180px" onchange="loadDailyAtt()">
+          </div>
+          <div id="daily-att-table"></div>
+          <div style="margin-top:16px;display:flex;gap:10px">
+            <button class="btn btn-primary" onclick="saveDailyAtt()">Save Attendance</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="att-report" style="display:none">
+        <div class="card" style="max-width:600px">
+          <div class="section-title mb-4">Generate Report</div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">From Date</label><input type="date" class="form-input" id="rep-from"></div>
+            <div class="form-group"><label class="form-label">To Date</label><input type="date" class="form-input" id="rep-to"></div>
+            <div class="form-group"><label class="form-label">Department</label>
+              <select class="form-select" id="rep-dept"><option value="">All</option><option>Engineering</option><option>Finance</option><option>HR</option><option>Operations</option></select>
+            </div>
+            <div class="form-group"><label class="form-label">Employee</label>
+              <select class="form-select" id="rep-emp"><option value="">All Employees</option></select>
+            </div>
+          </div>
+          <button class="btn btn-primary mt-4" onclick="genReport()">Generate Report</button>
+        </div>
+        <div id="report-output" class="mt-6"></div>
+      </div>
+    </div>
+
+    <!-- ─── LEAVES ─── -->
+    <div class="page" id="page-leaves">
+      <div class="tabs">
+        <button class="tab active" onclick="leaveTab('pending',this)">Pending <span id="pending-count" style="background:var(--accent);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:4px">3</span></button>
+        <button class="tab" onclick="leaveTab('all',this)">All Requests</button>
+        <button class="tab" onclick="leaveTab('apply',this)">Apply for Leave</button>
+        <button class="tab" onclick="leaveTab('types',this)">Leave Types</button>
+      </div>
+
+      <div id="leave-pending">
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Actions</th></tr></thead>
+              <tbody id="leave-pending-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="leave-all" style="display:none">
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Days</th><th>Status</th><th>Approved By</th></tr></thead>
+              <tbody id="leave-all-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="leave-apply" style="display:none">
+        <div class="card" style="max-width:600px">
+          <div class="section-title mb-4">Submit Leave Request</div>
+          <div class="form-grid">
+            <div class="form-group"><label class="form-label">Leave Type *</label>
+              <select class="form-select" id="lr-type">
+                <option>Annual Leave</option><option>Sick Leave</option><option>Emergency Leave</option>
+                <option>Maternity Leave</option><option>Paternity Leave</option><option>Unpaid Leave</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Employee *</label>
+              <select class="form-select" id="lr-emp"></select>
+            </div>
+            <div class="form-group"><label class="form-label">From Date *</label><input type="date" class="form-input" id="lr-from"></div>
+            <div class="form-group"><label class="form-label">To Date *</label><input type="date" class="form-input" id="lr-to"></div>
+            <div class="form-group" style="grid-column:1/-1"><label class="form-label">Reason / Notes</label><textarea class="form-textarea" id="lr-reason" placeholder="Describe the reason for leave…"></textarea></div>
+          </div>
+          <button class="btn btn-primary mt-4" onclick="submitLeave()">Submit Request</button>
+        </div>
+      </div>
+
+      <div id="leave-types" style="display:none">
+        <div class="grid-auto" id="leave-type-cards"></div>
+      </div>
+    </div>
+
+    <!-- ─── PAYROLL ─── -->
+    <div class="page" id="page-payroll">
+      <div class="tabs">
+        <button class="tab active" onclick="payTab('overview',this)">Overview</button>
+        <button class="tab" onclick="payTab('payslip',this)">Payslips</button>
+        <button class="tab" onclick="payTab('run',this)">Run Payroll</button>
+      </div>
+
+      <div id="pay-overview">
+        <div class="stat-grid" style="margin-bottom:24px">
+          <div class="stat-card blue"><div class="stat-label">Gross Payroll</div><div class="stat-value">$284,400</div><div class="stat-sub">This month</div></div>
+          <div class="stat-card green"><div class="stat-label">Net Payroll</div><div class="stat-value">$231,680</div><div class="stat-sub">After deductions</div></div>
+          <div class="stat-card yellow"><div class="stat-label">Total Deductions</div><div class="stat-value">$52,720</div><div class="stat-sub">Tax + Benefits</div></div>
+          <div class="stat-card purple"><div class="stat-label">Avg Salary</div><div class="stat-value">$2,003</div><div class="stat-sub">Per employee</div></div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Employee</th><th>Department</th><th>Basic</th><th>Allowances</th><th>Deductions</th><th>Net Pay</th><th>Status</th></tr></thead>
+              <tbody id="pay-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="pay-payslip" style="display:none">
+        <div style="display:flex;gap:14px;margin-bottom:24px;flex-wrap:wrap">
+          <select class="form-select" style="width:220px" id="slip-emp-sel" onchange="showPayslip()">
+            <option value="">Select Employee…</option>
+          </select>
+          <select class="form-select" style="width:160px" id="slip-month-sel" onchange="showPayslip()">
+            <option>January 2025</option><option>February 2025</option><option>March 2025</option>
+            <option>April 2025</option><option>May 2025</option><option>June 2025</option>
+            <option selected>July 2025</option>
+          </select>
+        </div>
+        <div id="payslip-display" style="max-width:600px"></div>
+      </div>
+
+      <div id="pay-run" style="display:none">
+        <div class="card" style="max-width:500px">
+          <div class="section-title mb-4">Run Monthly Payroll</div>
+          <div class="form-group mb-4">
+            <label class="form-label">Payroll Period</label>
+            <select class="form-select" id="run-period">
+              <option>August 2025</option><option>July 2025</option><option>June 2025</option>
+            </select>
+          </div>
+          <div class="form-group mb-4">
+            <label class="form-label">Include</label>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+              <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" checked> Basic Salaries</label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" checked> Allowances</label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" checked> Tax Deductions</label>
+              <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer"><input type="checkbox"> Performance Bonuses</label>
+            </div>
+          </div>
+          <div style="background:var(--bg3);border-radius:var(--radius2);padding:16px;margin-bottom:20px;font-size:13px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span>Employees affected:</span><strong>142</strong></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span>Estimated gross:</span><strong>$284,400</strong></div>
+            <div style="display:flex;justify-content:space-between"><span>Estimated net:</span><strong style="color:var(--green)">$231,680</strong></div>
+          </div>
+          <button class="btn btn-primary" onclick="runPayroll()">▶ Process Payroll</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── CALENDAR ─── -->
+    <div class="page" id="page-calendar">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-header">
+            <button class="btn btn-secondary btn-sm" onclick="calMonth(-1)">← Prev</button>
+            <div class="section-title" id="cal-month-label">July 2025</div>
+            <button class="btn btn-secondary btn-sm" onclick="calMonth(1)">Next →</button>
+          </div>
+          <div class="cal-grid">
+            <div class="cal-header">Sun</div><div class="cal-header">Mon</div>
+            <div class="cal-header">Tue</div><div class="cal-header">Wed</div>
+            <div class="cal-header">Thu</div><div class="cal-header">Fri</div>
+            <div class="cal-header">Sat</div>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+        <div>
+          <div class="card mb-4">
+            <div class="section-header">
+              <div class="section-title">Events & Holidays</div>
+              <button class="btn btn-primary btn-sm" onclick="openModal('event-modal')">＋ Add</button>
+            </div>
+            <div id="cal-events-list"></div>
+          </div>
+          <div class="card">
+            <div class="section-title" style="margin-bottom:14px">Approved Leave This Month</div>
+            <div id="cal-leaves-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── VISA TRACKER ─── -->
+    <div class="page" id="page-visas">
+      <div class="tabs">
+        <button class="tab active" onclick="visaTab('all',this)">All Visas</button>
+        <button class="tab" onclick="visaTab('expiring',this)">Expiring Soon</button>
+        <button class="tab" onclick="visaTab('add',this)">Add Visa Record</button>
+        <button class="tab" onclick="visaTab('history',this)">Renewal History</button>
+      </div>
+
+      <!-- All visas tab -->
+      <div id="visa-all">
+        <div class="section-header">
+          <div>
+            <div class="section-title">Visa & Immigration Records</div>
+            <div class="section-sub" id="visa-count-label">Loading…</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <select class="form-select" style="width:160px" onchange="filterVisas(this.value,'type')">
+              <option value="">All Types</option>
+              <option>Work Visa</option>
+              <option>Residence Permit</option>
+              <option>Business Visa</option>
+              <option>Dependent Visa</option>
+              <option>Student Visa</option>
+            </select>
+            <select class="form-select" style="width:160px" onchange="filterVisas(this.value,'status')">
+              <option value="">All Statuses</option>
+              <option value="active">Active</option>
+              <option value="expiring">Expiring Soon</option>
+              <option value="expired">Expired</option>
+            </select>
+            <input class="form-input" style="width:200px" placeholder="Search employee…" oninput="filterVisas(this.value,'search')">
+          </div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Nationality</th>
+                  <th>Visa Type</th>
+                  <th>Visa Number</th>
+                  <th>Country</th>
+                  <th>Issue Date</th>
+                  <th>Expiry Date</th>
+                  <th>Days Left</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="visa-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expiring soon tab -->
+      <div id="visa-expiring" style="display:none">
+        <div class="section-header">
+          <div class="section-title">Expiring Soon</div>
+        </div>
+
+        <div style="margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap">
+          <div class="stat-card red" style="padding:16px;flex:1;min-width:140px">
+            <div class="stat-label">Critical (≤15 days)</div>
+            <div class="stat-value" id="vs-critical" style="font-size:28px">0</div>
+          </div>
+          <div class="stat-card yellow" style="padding:16px;flex:1;min-width:140px">
+            <div class="stat-label">Warning (≤30 days)</div>
+            <div class="stat-value" id="vs-warning" style="font-size:28px">0</div>
+          </div>
+          <div class="stat-card blue" style="padding:16px;flex:1;min-width:140px">
+            <div class="stat-label">Notice (≤60 days)</div>
+            <div class="stat-value" id="vs-notice" style="font-size:28px">0</div>
+          </div>
+          <div class="stat-card green" style="padding:16px;flex:1;min-width:140px">
+            <div class="stat-label">Active & Safe</div>
+            <div class="stat-value" id="vs-safe" style="font-size:28px">0</div>
+          </div>
+        </div>
+
+        <div id="expiring-list"></div>
+      </div>
+
+      <!-- Add visa tab -->
+      <div id="visa-add" style="display:none">
+        <div class="card" style="max-width:720px">
+          <div class="section-title mb-4">Add / Update Visa Record</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Employee *</label>
+              <select class="form-select" id="va-emp"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Visa / Permit Type *</label>
+              <select class="form-select" id="va-type">
+                <option>Work Visa</option>
+                <option>Residence Permit</option>
+                <option>Business Visa</option>
+                <option>Dependent Visa</option>
+                <option>Student Visa</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Visa Number *</label>
+              <input class="form-input" id="va-num" placeholder="e.g. A1234567">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nationality / Passport Country</label>
+              <input class="form-input" id="va-nationality" placeholder="e.g. Pakistani">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Host Country *</label>
+              <select class="form-select" id="va-country">
+                <option>UAE</option><option>Saudi Arabia</option><option>Qatar</option>
+                <option>Kuwait</option><option>Bahrain</option><option>Oman</option>
+                <option>UK</option><option>USA</option><option>Canada</option><option>Germany</option><option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Passport Number</label>
+              <input class="form-input" id="va-passport" placeholder="e.g. AB1234567">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Issue Date *</label>
+              <input type="date" class="form-input" id="va-issue">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Expiry Date *</label>
+              <input type="date" class="form-input" id="va-expiry" onchange="previewDaysLeft()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Passport Expiry Date</label>
+              <input type="date" class="form-input" id="va-passport-exp">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Sponsor / Company Name</label>
+              <input class="form-input" id="va-sponsor" placeholder="Sponsoring organization">
+            </div>
+            <div class="form-group" style="grid-column:1/-1">
+              <label class="form-label">Notes</label>
+              <textarea class="form-textarea" id="va-notes" placeholder="Renewal status, special conditions, documents needed…"></textarea>
+            </div>
+          </div>
+          <div id="va-preview" style="margin-top:16px;display:none;background:var(--bg3);border-radius:var(--radius2);padding:14px;font-size:14px"></div>
+          <div style="display:flex;gap:10px;margin-top:20px">
+            <button class="btn btn-primary" onclick="addVisaRecord()">Save Visa Record</button>
+            <button class="btn btn-secondary" onclick="visaTab('all',null)">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Renewal history tab -->
+      <div id="visa-history" style="display:none">
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr><th>Employee</th><th>Visa Type</th><th>Old Expiry</th><th>New Expiry</th><th>Renewed On</th><th>Renewed By</th><th>Notes</th></tr>
+              </thead>
+              <tbody id="visa-history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SETTINGS ─── -->
+    <div class="page" id="page-settings">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title mb-4">Company Settings</div>
+          <div class="form-group mb-4"><label class="form-label">Company Name</label><input class="form-input" value="Acme Corporation"></div>
+          <div class="form-group mb-4"><label class="form-label">Company Email</label><input class="form-input" value="hr@acme.com"></div>
+          <div class="form-group mb-4"><label class="form-label">Work Start Time</label><input class="form-input" type="time" value="09:00"></div>
+          <div class="form-group mb-4"><label class="form-label">Work End Time</label><input class="form-input" type="time" value="17:30"></div>
+          <div class="form-group mb-4"><label class="form-label">Late Threshold (minutes)</label><input class="form-input" type="number" value="15"></div>
+          <div class="form-group mb-4"><label class="form-label">Weekend Days</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+              <label style="display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer"><input type="checkbox"> Mon</label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer"><input type="checkbox"> Tue</label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer"><input type="checkbox"> Wed</label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer"><input type="checkbox"> Thu</label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer"><input type="checkbox"> Fri</label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer"><input type="checkbox" checked> Sat</label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer"><input type="checkbox" checked> Sun</label>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="toast('Settings saved!','success')">Save Settings</button>
+        </div>
+        <div>
+          <div class="card mb-4">
+            <div class="section-title mb-4">My Profile</div>
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+              <div class="user-avatar" style="width:60px;height:60px;font-size:22px">AD</div>
+              <div>
+                <div style="font-size:16px;font-weight:600">Admin User</div>
+                <div style="font-size:13px;color:var(--text3)">Administrator · HR Management</div>
+              </div>
+            </div>
+            <div class="form-group mb-4"><label class="form-label">Full Name</label><input class="form-input" value="Admin User"></div>
+            <div class="form-group mb-4"><label class="form-label">Email</label><input class="form-input" value="admin@acme.com"></div>
+            <div class="form-group mb-4"><label class="form-label">New Password</label><input class="form-input" type="password" placeholder="Leave blank to keep current"></div>
+            <button class="btn btn-primary" onclick="toast('Profile updated!','success')">Update Profile</button>
+          </div>
+          <div class="card">
+            <div class="section-title mb-4">System Info</div>
+            <div class="payslip-row"><span class="text-dim">Version</span><span class="font-mono">1.0.0</span></div>
+            <div class="payslip-row"><span class="text-dim">Framework</span><span>HTML / CSS / JS</span></div>
+            <div class="payslip-row"><span class="text-dim">Database</span><span style="color:var(--green)">● Connected</span></div>
+            <div class="payslip-row"><span class="text-dim">Last Backup</span><span>Today, 03:00 AM</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ═══════════════════ MODALS ═══════════════════ -->
+
+<!-- Department Modal -->
+<div class="modal-overlay" id="dept-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">New Department</div>
+      <button class="modal-close" onclick="closeModal('dept-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group mb-4"><label class="form-label">Department Name *</label><input class="form-input" id="nd-name" placeholder="e.g. Engineering"></div>
+      <div class="form-group mb-4"><label class="form-label">Manager</label>
+        <select class="form-select" id="nd-mgr"><option value="">None</option></select>
+      </div>
+      <div class="form-group mb-4"><label class="form-label">Description</label><textarea class="form-textarea" id="nd-desc" placeholder="Department description…"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('dept-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addDept()">Create Department</button>
+    </div>
+  </div>
+</div>
+
+<!-- Branch Modal -->
+<div class="modal-overlay" id="branch-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">New Branch</div>
+      <button class="modal-close" onclick="closeModal('branch-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group mb-4"><label class="form-label">Branch Name *</label><input class="form-input" id="nb-name" placeholder="e.g. North Branch"></div>
+      <div class="form-group mb-4"><label class="form-label">Phone</label><input class="form-input" id="nb-phone" placeholder="+1 555 0000"></div>
+      <div class="form-group mb-4"><label class="form-label">Email</label><input class="form-input" id="nb-email" type="email" placeholder="north@company.com"></div>
+      <div class="form-group mb-4"><label class="form-label">Address</label><textarea class="form-textarea" id="nb-addr" placeholder="Full branch address…"></textarea></div>
+      <div class="form-group"><label class="form-label">Branch Manager</label>
+        <select class="form-select" id="nb-mgr"><option value="">None</option></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('branch-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addBranch()">Create Branch</button>
+    </div>
+  </div>
+</div>
+
+<!-- Event Modal -->
+<div class="modal-overlay" id="event-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add Calendar Event</div>
+      <button class="modal-close" onclick="closeModal('event-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group mb-4"><label class="form-label">Title *</label><input class="form-input" id="ne-title-ev" placeholder="Event title…"></div>
+      <div class="form-group mb-4"><label class="form-label">Type</label>
+        <select class="form-select" id="ne-type"><option>holiday</option><option>meeting</option><option>event</option><option>other</option></select>
+      </div>
+      <div class="form-group mb-4"><label class="form-label">Start Date *</label><input type="date" class="form-input" id="ne-start"></div>
+      <div class="form-group mb-4"><label class="form-label">End Date</label><input type="date" class="form-input" id="ne-end"></div>
+      <div class="form-group"><label class="form-label">Notes</label><textarea class="form-textarea" id="ne-notes" placeholder="Additional details…"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('event-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addEvent()">Add Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- Employee Detail Modal -->
+<div class="modal-overlay" id="emp-detail-modal">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-header">
+      <div class="modal-title">Employee Details</div>
+      <button class="modal-close" onclick="closeModal('emp-detail-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="emp-detail-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" onclick="closeModal('emp-detail-modal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Visa Detail Modal -->
+<div class="modal-overlay" id="visa-detail-modal">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <div class="modal-title">Visa Record Details</div>
+      <button class="modal-close" onclick="closeModal('visa-detail-modal')">✕</button>
+    </div>
+    <div class="modal-body" id="visa-detail-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('visa-detail-modal')">Close</button>
+      <button class="btn btn-primary" id="visa-renew-btn">↻ Mark as Renewed</button>
+    </div>
+  </div>
+</div>
+
+<!-- Send Notification Modal -->
+<div class="modal-overlay" id="visa-notif-modal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header">
+      <div class="modal-title">Send Visa Expiry Reminder</div>
+      <button class="modal-close" onclick="closeModal('visa-notif-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="notif-preview" style="background:var(--bg3);border-radius:var(--radius2);padding:16px;margin-bottom:16px;font-size:14px;line-height:1.7;white-space:pre-wrap;font-family:'DM Sans',sans-serif"></div>
+      <div class="form-group mb-4">
+        <label class="form-label">Send To</label>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" id="notif-to-emp" checked> Employee (direct notification)</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" id="notif-to-hr" checked> HR Department</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer"><input type="checkbox" id="notif-to-mgr"> Direct Manager</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Additional Message (optional)</label>
+        <textarea class="form-textarea" id="notif-extra" placeholder="Add any extra instructions…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('visa-notif-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="sendVisaNotif()">📧 Send Reminder</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- Scripts (order matters) -->
+<script src="js/data.js"></script>
+<script src="js/visa.js"></script>
+<script src="js/core.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/employees.js"></script>
+<script src="js/departments-branches.js"></script>
+<script src="js/attendance.js"></script>
+<script src="js/leaves.js"></script>
+<script src="js/payroll.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/init.js"></script>
+</body>
+</html>
